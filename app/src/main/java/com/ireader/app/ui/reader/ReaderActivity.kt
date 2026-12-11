@@ -237,6 +237,11 @@ class ReaderActivity : AppCompatActivity() {
     private fun onListenTabClicked() {
         if (ttsPlayer?.isActive() == true) {
             togglePanel(binding.panelListen)
+            // 面板重新呼出时再次显示悬浮窗并重置 5 秒计时，
+            // 解决悬浮窗自动隐藏后没有入口重新调出、无法点击停止的问题。
+            if (binding.panelListen.visibility == View.VISIBLE) {
+                showFloatingWindow()
+            }
             return
         }
         startListening()

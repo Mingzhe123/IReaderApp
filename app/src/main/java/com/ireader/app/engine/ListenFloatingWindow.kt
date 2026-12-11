@@ -45,7 +45,8 @@ class ListenFloatingWindow(private val context: Context) {
         removeView()
 
         val density = context.resources.displayMetrics.density
-        val size = (58 * density).toInt()
+        // 64dp 圆形，保证手指点击有足够的容错区域。
+        val size = (64 * density).toInt()
 
         val view = TextView(context).apply {
             text = "停止"

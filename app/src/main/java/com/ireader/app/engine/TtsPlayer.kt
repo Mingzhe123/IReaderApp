@@ -99,15 +99,23 @@ class TtsPlayer(context: Context) {
 
     fun pause() {
         if (state != State.PLAYING) return
+        // resumeSegment 已由 onDone 维护为当前正在朗读的段，先保存。
+        val currentSeg = resumeSegment
+        // 递增 generation，使队列中已有 utterance 的 id 全部过期：
+        // tts.stop() 触发的异步 onDone/onRangeStart 会被 parseUtterance 过滤，
+        // 避免暂停后状态被错误推进、跳过当前段或误触发 onAllDone 自动跳章。
+        generation++
         tts?.stop()
-        // stop 后过期回调通过 generation 忽略；位置取最后一次 onRangeStart
-        resumeChar = lastRangeOffset
+        resumeSegment = currentSeg
+        // 该引擎不回调 onRangeStart，拿不到段内位置，继续时从当前段开头重读。
+        resumeChar = 0
+        lastRangeOffset = 0
         updateState(State.PAUSED)
     }
 
     fun resume() {
         if (state != State.PAUSED) return
-        enqueueFrom(resumeSegment, resumeChar)
+        enqueueFrom(resumeSegment, 0)
         updateState(State.PLAYING)
     }
 
@@ -165,6 +173,8 @@ class TtsPlayer(context: Context) {
 
         override fun onDone(utteranceId: String?) {
             val index = parseUtterance(utteranceId) ?: return
+            // 双保险：非播放态（暂停/停止/结束）到达的回调一律忽略。
+            if (state != State.PLAYING) return
             Log.i(TAG, "onDone idx=$index lastIndex=${segments.lastIndex}")
             // 该引擎不回调 onRangeStart，用段落边界驱动页面跟随与暂停定位
             segments.getOrNull(index)?.let { seg ->
@@ -192,6 +202,7 @@ class TtsPlayer(context: Context) {
         ) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val index = parseUtterance(utteranceId) ?: return
+            if (state != State.PLAYING) return
             val seg = segments.getOrNull(index) ?: return
             // 首段可能被 substring 截断，start 是相对截断后文本的位置，需加回截断偏移
             val prefix = if (index == resumeSegment) resumeChar else 0
