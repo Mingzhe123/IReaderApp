@@ -10,5 +10,6 @@
     <string name="tab_chapter">章节</string>
     <string name="tab_brightness">亮度</string>
     <string name="tab_night">夜间</string>
+    <string name="tab_listen">听书</string>
     <string name="tab_settings">设置</string>
 </resources>

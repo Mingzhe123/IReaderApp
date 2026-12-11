@@ -227,6 +227,28 @@ class BookPager(
 
     fun currentChapterTitle(): String = chapters[chapterIndex].title
 
+    /**
+     * 当前章节预处理后的完整文本（与 [currentChapterOffset] 同一偏移体系），
+     * 听书清洗基于该文本，保证朗读位置与阅读位置可互相映射。
+     */
+    fun currentProcessedText(): String {
+        if (chunks.isEmpty()) return ""
+        val sb = StringBuilder()
+        chunks.forEach { sb.append(it.text) }
+        return sb.toString()
+    }
+
+    /**
+     * 听书朗读到某字符偏移时，让阅读页定位到包含该偏移的页（不重新加载章节）。
+     */
+    fun locateWithinChapter(chapterOffset: Int) {
+        globalPageIndex = findPageByChapterOffset(chapterOffset)
+    }
+
+    fun hasNextChapter(): Boolean = chapterIndex < chapters.lastIndex
+
+    fun hasPrevChapter(): Boolean = chapterIndex > 0
+
     private fun findPageByChapterOffset(offset: Int): Int {
         if (offset <= 0) return 0
         var global = 0
