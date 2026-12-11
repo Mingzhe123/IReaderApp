@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">IReader</string>
+    <string name="shelf_title">我的书架</string>
+    <string name="import_book">导入图书</string>
+    <string name="empty_shelf">书架空空如也，点击右上角导入 TXT 图书</string>
+    <string name="importing">正在导入并解析章节…</string>
+    <string name="delete_book">删除图书</string>
+    <string name="delete_confirm">确定删除《%1$s》吗？本地图书文件将一并删除。</string>
+    <string name="tab_chapter">章节</string>
+    <string name="tab_brightness">亮度</string>
+    <string name="tab_night">夜间</string>
+    <string name="tab_settings">设置</string>
+</resources>
